@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Vegas HTML Casino ⚡</title>
+    <style>
+        :root {
+            --gold: #ffd700;
+            --dark-bg: #121212;
+            --card-bg: #1e1e1e;
+            --neon-green: #39ff14;
+            --neon-red: #ff3131;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            margin-bottom: 5px;
+        }
+
+        .saldo-container {
+            font-size: 24px;
+            background: #2a2a2a;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+            margin-bottom: 30px;
+            z-index: 5;
+        }
+
+        .saldo-val {
+            color: var(--neon-green);
+            font-weight: bold;
+        }
+
+        /* Abas de Navegação */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            z-index: 5;
+        }
+
+        .tab-btn {
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--gold);
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* Containers dos Jogos */
+        .game-container {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            z-index: 5;
+        }
+
+        .game-container.active {
+            display: block;
+        }
+
+        /* Inputs e Botões Gerais */
+        input[type="number"] {
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            width: 100px;
+            font-size: 16px;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        button.play-btn {
+            background: linear-gradient(135deg, #ffcc00, #ff9900);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        button.play-btn:hover:not(:disabled) {
+            transform: scale(1.03);
+            box-shadow: 0 0 15px rgba(255, 153, 0, 0.4);
+        }
+
+        button.play-btn:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 25px;
+        }
+
+        .win { color: var(--neon-green); text-shadow: 0 0 10px rgba(57, 255, 20, 0.3); }
+        .lose { color: var(--neon-red); }
+
+        /* Estilos: Caça-Níqueis com Animação blur */
+        .slots-display {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 55px;
+            margin: 20px 0;
+            background: #111;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px dashed #444;
+            overflow: hidden;
+        }
+
+        .slot-reel {
+            display: inline-block;
+            transition: filter 0.1s ease-in-out;
+            width: 60px;
+        }
+
+        /* Classe aplicada via JS para simular velocidade e desfoque */
+        .spinning {
+            animation: blurEffect 0.1s infinite alternate;
+        }
+
+        @keyframes blurEffect {
+            0% { filter: blur(1px); transform: translateY(-5px); }
+            100% { filter: blur(6px); transform: translateY(5px); }
+        }
+
+        /* Estilos: Roleta Mecânica */
+        .roulette-wrapper {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 25px auto;
+        }
+
+        .roulette-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 10px solid #333;
+            background: conic-gradient(
+                #ff3131 0deg 45deg, #121212 45deg 90deg,
+                #ff3131 90deg 135deg, #121212 135deg 180deg,
+                #ff3131 180deg 225deg, #121212 225deg 270deg,
+                #ff3131 270deg 315deg, #121212 315deg 360deg
+            );
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            transition: transform 4s cubic-bezier(0.1, 1, 0.1, 1);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid var(--gold);
+            z-index: 10;
+        }
+
+        .roulette-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .route-btn {
+            background: #333;
+            color: white;
+            border: 2px solid transparent;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .route-btn.selected-red { border-color: #fff; background: #7a1515; box-shadow: 0 0 10px var(--neon-red); }
+        .route-btn.selected-black { border-color: #fff; background: #000; box-shadow: 0 0 10px #fff; }
+
+        /* Estilos: Dados */
+        .dice-display {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 60px;
+            margin: 20px 0;
+        }
+
+        /* Estilos: Blackjack */
+        .bj-board {
+            background: #0f5132;
+            border: 3px solid #198754;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+        }
+        .bj-zone {
+            margin-bottom: 15px;
+        }
+        .bj-label {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .bj-cards {
+            font-size: 24px;
+            letter-spacing: 5px;
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 5px;
+            min-height: 35px;
+            display: flex;
+            align-items: center;
+        }
+        .bj-score {
+            float: right;
+            font-size: 14px;
+            color: #ccc;
+        }
+        .bj-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .bj-btn {
+            flex: 1;
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .bj-btn:hover:not(:disabled) { background: #444; }
+        .bj-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* EFEITO DE CHUVA DE DINHEIRO */
+        .money-drop {
+            position: fixed;
+            top: -50px;
+            font-size: 30px;
+            user-select: none;
+            pointer-events: none;
+            z-index: 999;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎰 VEGAS HTML CASINO 🎰</h1>
+        <p>A sorte está lançada. Jogue com responsabilidade!</p>
+    </header>
+
+    <div class="saldo-container">
+        Saldo: <span id="saldo" class="saldo-val">$1000</span>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchGame('slots')">Caça-Níqueis</button>
+        <button class="tab-btn" onclick="switchGame('roleta')">Roleta</button>
+        <button class="tab-btn" onclick="switchGame('dados')">Dados</button>
+        <button class="tab-btn" onclick="switchGame('blackjack')">Blackjack (21)</button>
+    </div>
+
+    <div id="slots" class="game-container active">
+        <h2>🍒 Caça-Níqueis 🍒</h2>
+        <p>Combine 3 símbolos iguais para ganhar 5x a aposta!</p>
+        <div class="slots-display">
+            <span id="slot1" class="slot-reel">❓</span>
+            <span id="slot2" class="slot-reel">❓</span>
+            <span id="slot3" class="slot-reel">❓</span>
+        </div>
+        <label>Aposta ($):</label><br>
+        <input type="number" id="bet-slots" value="10" min="1"><br>
+        <button id="slots-btn" class="play-btn" onclick="playSlots()">GIRAR!</button>
+        <div id="result-slots" class="result"></div>
+    </div>
+
+    <div id="roleta" class="game-container">
+        <h2>🎡 Roleta Giratória 🎡</h2>
+        <p>Escolha uma cor (Paga 2x)</p>
+        <div class="roulette-wrapper">
+            <div class="pointer"></div>
+            <div id="wheel" class="roulette-wheel"></div>
+        </div>
+        <div class="roulette-options">
+            <button id="btn-red" class="route-btn" onclick="selectRouletteColor('vermelho')">🔴 Vermelho</button>
+            <button id="btn-black" class="route-btn" onclick="selectRouletteColor('preto')">⚫ Preto</button>
+        </div>
+        <label>Aposta ($):</label><br>
+        <input type="number" id="bet-roleta" value="10" min="1"><br>
+        <button id="spin-btn" class="play-btn" onclick="playRoulette()">GIRAR ROLETA!</button>
+        <div id="result-roleta" class="result"></div>
+    </div>
+
+    <div id="dados" class="game-container">
+        <h2>🎲 Jogo de Dados 🎲</h2>
+        <p>Aposta se a soma será 7 ou maior (Paga 2x)</p>
+        <div class="dice-display">
+            <span id="dice1">⚀</span>
+            <span id="dice2">⚀</span>
+        </div>
+        <label>Aposta ($):</label><br>
+        <input type="number" id="bet-dados" value="10" min="1"><br>
+        <button class="play-btn" onclick="playDice()">LANÇAR DADOS!</button>
+        <div id="result-dados" class="result"></div>
+    </div>
+
+    <div id="blackjack" class="game-container">
+        <h2>🃏 Blackjack Simplificado 🃏</h2>
+        <p>Chegue o mais perto de 21 sem estourar! (Paga 2x)</p>
+        
+        <div class="bj-board">
+            <div class="bj-zone">
+                <div class="bj-label">Mesa (Dealer) <span id="bj-dealer-score" class="bj-score">0</span></div>
+                <div id="bj-dealer-cards" class="bj-cards">🂠 🂠</div>
+            </div>
+            <div class="bj-zone">
+                <div class="bj-label">Suas Cartas <span id="bj-player-score" class="bj-score">0</span></div>
+                <div id="bj-player-cards" class="bj-cards">🂠 🂠</div>
+            </div>
+        </div>
+
+        <label>Aposta ($):</label><br>
+        <input type="number" id="bet-bj" value="10" min="1"><br>
+        
+        <button id="bj-start-btn" class="play-btn" onclick="startBlackjack()">APOSTAR E REPARTIR</button>
+        
+        <div class="bj-actions">
+            <button id="bj-hit-btn" class="bj-btn" onclick="bjHit()" disabled>+ Pedir Carta (Hit)</button>
+            <button id="bj-stand-btn" class="bj-btn" onclick="bjStand()" disabled>✋ Parar (Stand)</button>
+        </div>
+        <div id="result-bj" class="result"></div>
+    </div>
+
+    <script>
+        // Sistema de Saldo Global
+        let saldo = 1000;
+        let selectedColor = null;
+        let currentRotation = 0;
+
+        // Variáveis Blackjack
+        let bjPlayerHand = [];
+        let bjDealerHand = [];
+        let bzApostaAtual = 0;
+        const deckNaipes = ['♠️', '♥️', '♦️', '♣️'];
+        const deckValores = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+        function atualizarSaldo() {
+            document.getElementById('saldo').innerText = `$${saldo}`;
+        }
+
+        function validarAposta(valorAposta) {
+            if (isNaN(valorAposta) || valorAposta <= 0) {
+                alert("Por favor, insira uma aposta válida.");
+                return false;
+            }
+            if (valorAposta > saldo) {
+                alert("Saldo insuficiente!");
+                return false;
+            }
+            return true;
+        }
+
+        function switchGame(gameId) {
+            document.querySelectorAll('.game-container').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(gameId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function dispararChuvaDeDinheiro() {
+            const totalDinheiros = 45;
+            const elementosDinheiro = ['💵', '💰', '💸', '🪙'];
+            for (let i = 0; i < totalDinheiros; i++) {
+                const item = document.createElement('div');
+                item.className = 'money-drop';
+                item.innerText = elementosDinheiro[Math.floor(Math.random() * elementosDinheiro.length)];
+                item.style.left = Math.random() * 100 + 'vw';
+                item.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                item.style.animationDelay = (Math.random() * 0.4) + 's';
+                item.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                document.body.appendChild(item);
+                setTimeout(() => item.remove(), 4000);
+            }
+        }
+
+        // --- JOGO 1: CAÇA-NÍQUEIS COM ANIMAÇÃO GIRA-GIRA ---
+        const emojis = ['🍒', '🍋', '🔔', '💎', '7️⃣'];
+        function playSlots() {
+            const aposta = parseInt(document.getElementById('bet-slots').value);
+            if (!validarAposta(aposta)) return;
+
+            saldo -= aposta;
+            atualizarSaldo();
+
+            const s1 = document.getElementById('slot1');
+            const s2 = document.getElementById('slot2');
+            const s3 = document.getElementById('slot3');
+            const resultDiv = document.getElementById('result-slots');
+            const btn = document.getElementById('slots-btn');
+
+            // Inicia animação visual desativando o botão
+            btn.disabled = true;
+            resultDiv.innerText = "Girando rolos...";
+            s1.classList.add('spinning');
+            s2.classList.add('spinning');
+            s3.classList.add('spinning');
+
+            // Intervalo rápido alternando aleatoriamente as frutas enquanto gira
+            let intervaloTroca = setInterval(() => {
+                s1.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                s2.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                s3.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            }, 70);
+
+            // Para o giro após 1.5 segundos e dita o resultado oficial
+            setTimeout(() => {
+                clearInterval(intervaloTroca); // Para a troca louca
+
+                s1.classList.remove('spinning');
+                s2.classList.remove('spinning');
+                s3.classList.remove('spinning');
+
+                // Sorteio Final Definitivo
+                const res1 = emojis[Math.floor(Math.random() * emojis.length)];
+                const res2 = emojis[Math.floor(Math.random() * emojis.length)];
+                const res3 = emojis[Math.floor(Math.random() * emojis.length)];
+
+                s1.innerText = res1;
+                s2.innerText = res2;
+                s3.innerText = res3;
+
+                if (res1 === res2 && res2 === res3) {
+                    const premio = aposta * 5;
+                    saldo += premio;
+                    resultDiv.innerHTML = `<span class="win">JACKPOT! Ganhou $${premio}!</span>`;
+                    dispararChuvaDeDinheiro();
+                } else {
+                    resultDiv.innerHTML = `<span class="lose">Perdeu $${aposta}.</span>`;
+                }
+
+                atualizarSaldo();
+                btn.disabled = false;
+            }, 1500); 
+        }
+
+        // --- JOGO 2: ROLETA ---
+        function selectRouletteColor(cor) {
+            selectedColor = cor;
+            document.getElementById('btn-red').classList.remove('selected-red');
+            document.getElementById('btn-black').classList.remove('selected-black');
+            if (cor === 'vermelho') document.getElementById('btn-red').classList.add('selected-red');
+            else document.getElementById('btn-black').classList.add('selected-black');
+        }
+
+        function playRoulette() {
+            if (!selectedColor) { alert("Escolha uma cor primeiro!"); return; }
+            const aposta = parseInt(document.getElementById('bet-roleta').value);
+            if (!validarAposta(aposta)) return;
+
+            saldo -= aposta;
+            atualizarSaldo();
+
+            const wheel = document.getElementById('wheel');
+            const resultDiv = document.getElementById('result-roleta');
+            const spinBtn = document.getElementById('spin-btn');
+            
+            spinBtn.disabled = true;
+            resultDiv.innerHTML = "Girando...";
+
+            const cores = ['vermelho', 'preto'];
+            const corSorteada = cores[Math.floor(Math.random() * cores.length)];
+            
+            const grausAdicionais = corSorteada === 'preto' ? 22 : 67; 
+            currentRotation += 1800 + grausAdicionais - (currentRotation % 360);
+            
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                if (selectedColor === corSorteada) {
+                    const premio = aposta * 2;
+                    saldo += premio;
+                    resultDiv.innerHTML = `<span class="win">Acertou! Caiu no ${corSorteada.toUpperCase()}. Ganhou $${premio}!</span>`;
+                    dispararChuvaDeDinheiro();
+                } else {
+                    resultDiv.innerHTML = `<span class="lose">Errou! Caiu no ${corSorteada.toUpperCase()}. Perdeu $${aposta}.</span>`;
+                }
+                atualizarSaldo();
+                spinBtn.disabled = false;
+            }, 4000);
+        }
+
+        // --- JOGO 3: DADOS ---
+        const dadosFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+        function playDice() {
+            const aposta = parseInt(document.getElementById('bet-dados').value);
+            if (!validarAposta(aposta)) return;
+
+            saldo -= aposta;
+            atualizarSaldo();
+
+            const d1 = Math.floor(Math.random() * 6);
+            const d2 = Math.floor(Math.random() * 6);
+            const soma = (d1 + 1) + (d2 + 1);
+
+            document.getElementById('dice1').innerText = dadosFaces[d1];
+            document.getElementById('dice2').innerText = dadosFaces[d2];
+
+            const resultDiv = document.getElementById('result-dados');
+
+            if (soma >= 7) {
+                const premio = aposta * 2;
+                saldo += premio;
+                resultDiv.innerHTML = `<span class="win">Soma deu ${soma}! Ganhou $${premio}!</span>`;
+                dispararChuvaDeDinheiro();
+            } else {
+                resultDiv.innerHTML = `<span class="lose">Soma deu ${soma}. Perdeu $${aposta}.</span>`;
+            }
+            atualizarSaldo();
+        }
+
+        // --- JOGO 4: BLACKJACK (LÓGICA) ---
+        function gerarCarta() {
+            const valor = deckValores[Math.floor(Math.random() * deckValores.length)];
+            const naipe = deckNaipes[Math.floor(Math.random() * deckNaipes.length)];
+            return { valor, naipe };
+        }
+
+        function calcularScore(mao) {
+            let score = 0;
+            let ases = 0;
+            for (let carta of mao) {
+                if (['J', 'Q', 'K'].includes(carta.valor)) score += 10;
+                else if (carta.valor === 'A') { score += 11; ases++; }
+                else score += parseInt(carta.valor);
+            }
+            while (score > 21 && ases > 0) {
+                score -= 10;
+                ases--;
+            }
+            return score;
+        }
+
+        function renderMao(mao, idCards, idScore, esconderPrimeira = false) {
+            const cardsDiv = document.getElementById(idCards);
+            cardsDiv.innerHTML = '';
+            
+            mao.forEach((carta, index) => {
+                if (esconderPrimeira && index === 0) {
+                    cardsDiv.innerHTML += '📦 ';
+                } else {
+                    cardsDiv.innerHTML += `${carta.valor}${carta.naipe} `;
+                }
+            });
+
+            const scoreContainer = document.getElementById(idScore);
+            if (esconderPrimeira) {
+                scoreContainer.innerText = '?';
+            } else {
+                scoreContainer.innerText = calcularScore(mao);
+            }
+        }
+
+        function startBlackjack() {
+            bzApostaAtual = parseInt(document.getElementById('bet-bj').value);
+            if (!validarAposta(bzApostaAtual)) return;
+
+            saldo -= bzApostaAtual;
+            atualizarSaldo();
+
+            bjPlayerHand = [gerarCarta(), gerarCarta()];
+            bjDealerHand = [gerarCarta(), gerarCarta()];
+
+            document.getElementById('result-bj').innerText = '';
+            renderMao(bjPlayerHand, 'bj-player-cards', 'bj-player-score');
+            renderMao(bjDealerHand, 'bj-dealer-cards', 'bj-dealer-score', true);
+
+            document.getElementById('bj-hit-btn').disabled = false;
+            document.getElementById('bj-stand-btn').disabled = false;
+            document.getElementById('bj-start-btn').disabled = true;
+
+            if (calcularScore(bjPlayerHand) === 21) {
+                bjStand();
+            }
+        }
+
+        function bjHit() {
+            bjPlayerHand.push(gerarCarta());
+            renderMao(bjPlayerHand, 'bj-player-cards', 'bj-player-score');
+            
+            if (calcularScore(bjPlayerHand) > 21) {
+                finalizarBlackjack('estourou');
+            }
+        }
+
+        function bjStand() {
+            renderMao(bjDealerHand, 'bj-dealer-cards', 'bj-dealer-score', false);
+            
+            let dealerScore = calcularScore(bjDealerHand);
+            while (dealerScore < 17) {
+                bjDealerHand.push(gerarCarta());
+                dealerScore = calcularScore(bjDealerHand);
+            }
+            
+            renderMao(bjDealerHand, 'bj-dealer-cards', 'bj-dealer-score', false);
+            
+            const playerScore = calcularScore(bjPlayerHand);
+
+            if (dealerScore > 21) {
+                finalizarBlackjack('dealer-estourou');
+            } else if (playerScore > dealerScore) {
+                finalizarBlackjack('ganhou');
+            } else if (playerScore < dealerScore) {
+                finalizarBlackjack('perdeu');
+            } else {
+                finalizarBlackjack('empate');
+            }
+        }
+
+        function finalizarBlackjack(resultado) {
+            const resultDiv = document.getElementById('result-bj');
+            
+            if (resultado === 'ganhou' || resultado === 'dealer-estourou') {
+                const premio = bzApostaAtual * 2;
+                saldo += premio;
+                resultDiv.innerHTML = `<span class="win">Você Ganhou! Recebeu $${premio}!</span>`;
+                dispararChuvaDeDinheiro();
+            } else if (resultado === 'empate') {
+                saldo += bzApostaAtual;
+                resultDiv.innerHTML = `<span style="color: #ffd700;">Empate! Seu $${bzApostaAtual} foi devolvido.</span>`;
+            } else {
+                resultDiv.innerHTML = `<span class="lose">A Banca ganhou! Você perdeu $${bzApostaAtual}.</span>`;
+            }
+
+            atualizarSaldo();
+            document.getElementById('bj-hit-btn').disabled = true;
+            document.getElementById('bj-stand-btn').disabled = true;
+            document.getElementById('bj-start-btn').disabled = false;
+        }
+    </script>
+</body>
+</html>
